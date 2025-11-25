@@ -350,6 +350,7 @@
             display: flex;
             gap: 10px;
             margin-bottom: 20px;
+            flex-wrap: wrap;
         }
         
         .admin-tab {
@@ -417,6 +418,66 @@
         .question-item-actions {
             display: flex;
             gap: 10px;
+        }
+        
+        /* Ranking Administrativo */
+        .admin-ranking-container {
+            background-color: rgba(0, 0, 0, 0.26);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .admin-ranking-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .admin-ranking-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .admin-ranking-table th, 
+        .admin-ranking-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .admin-ranking-table th {
+            background-color: rgba(255, 255, 255, 0.2);
+            font-weight: 600;
+        }
+        
+        .admin-ranking-table tr:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .ranking-badge {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: var(--warning);
+            color: black;
+            text-align: center;
+            line-height: 30px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .ranking-badge.gold {
+            background-color: gold;
+        }
+        
+        .ranking-badge.silver {
+            background-color: silver;
+        }
+        
+        .ranking-badge.bronze {
+            background-color: #cd7f32;
         }
         
         /* Tela de Sorteio */
@@ -508,6 +569,7 @@
             display: flex;
             gap: 10px;
             margin-bottom: 20px;
+            flex-wrap: wrap;
         }
         
         /* Modal */
@@ -566,20 +628,23 @@
             .admin-actions {
                 flex-direction: column;
             }
+            
+            .admin-tabs {
+                flex-direction: column;
+            }
         }
     </style>
 </head>
 <body>
-    <!-- Status da Conexão -->
     <div id="connectionStatus" class="connection-status hidden">
         Conectando...
     </div>
 
     <div class="container">
-        <!-- Tela de Login/Cadastro -->
         <div id="loginScreen" class="screen">
             <div class="login-container">
-                <h1>Quiz Interativo</h1>
+                <h1>SIPAT 2025</h1>
+                <h2>Bem-vindo ao nosso quiz!</h2>
                 <form id="loginForm">
                     <div class="form-group">
                         <label for="fullName">Nome Completo</label>
@@ -605,7 +670,6 @@
             </div>
         </div>
         
-        <!-- Tela do Quiz -->
         <div id="quizScreen" class="screen hidden">
             <div class="quiz-container">
                 <div class="quiz-header">
@@ -627,7 +691,6 @@
                     <div class="question-container">
                         <div class="question-title" id="questionText">Carregando pergunta...</div>
                         <div class="options-container" id="optionsContainer">
-                            <!-- As opções serão inseridas aqui via JavaScript -->
                         </div>
                         <div class="quiz-controls">
                             <div id="questionCounter">Pergunta 1 de 10</div>
@@ -641,14 +704,12 @@
                     <div class="ranking-container">
                         <div class="ranking-title">Ranking</div>
                         <ul class="ranking-list" id="rankingList">
-                            <!-- O ranking será inserido aqui via JavaScript -->
                         </ul>
                     </div>
                 </div>
             </div>
         </div>
         
-        <!-- Tela de Admin -->
         <div id="adminScreen" class="screen hidden">
             <div class="admin-container">
                 <div class="admin-header">
@@ -661,12 +722,12 @@
                 <div class="admin-tabs">
                     <div class="admin-tab active" data-tab="questions">Gerenciar Perguntas</div>
                     <div class="admin-tab" data-tab="users">Dados dos Usuários</div>
+                    <div class="admin-tab" data-tab="ranking">Ranking Completo</div>
                     <div class="admin-tab" data-tab="raffle">Sorteio</div>
                     <div class="admin-tab" data-tab="stats">Estatísticas</div>
                 </div>
                 
                 <div class="admin-content">
-                    <!-- Conteúdo da aba de perguntas -->
                     <div id="questionsTab" class="admin-tab-content">
                         <h3>Adicionar Nova Pergunta</h3>
                         <form id="questionForm" class="question-form">
@@ -697,11 +758,9 @@
                         
                         <h3 style="margin-top: 30px;">Perguntas Cadastradas</h3>
                         <ul class="questions-list" id="questionsList">
-                            <!-- Lista de perguntas será inserida aqui via JavaScript -->
                         </ul>
                     </div>
                     
-                    <!-- Conteúdo da aba de usuários -->
                     <div id="usersTab" class="admin-tab-content hidden">
                         <div class="admin-actions">
                             <button id="clearUsersBtn" class="btn btn-danger">Limpar Todos os Usuários</button>
@@ -720,12 +779,34 @@
                                 </tr>
                             </thead>
                             <tbody id="usersTableBody">
-                                <!-- Dados dos usuários serão inseridos aqui via JavaScript -->
                             </tbody>
                         </table>
                     </div>
                     
-                    <!-- Conteúdo da aba de sorteio -->
+                    <div id="rankingTab" class="admin-tab-content hidden">
+                        <div class="admin-actions">
+                            <button id="exportRankingBtn" class="btn btn-success">Exportar Ranking</button>
+                        </div>
+                        <h3>Ranking Completo</h3>
+                        <div class="admin-ranking-container">
+                            <table class="admin-ranking-table">
+                                <thead>
+                                    <tr>
+                                        <th width="60px">Pos.</th>
+                                        <th>Nome</th>
+                                        <th>Empresa</th>
+                                        <th>Setor</th>
+                                        <th>Pontuação</th>
+                                        <th>Tentativas</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminRankingBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
                     <div id="raffleTab" class="admin-tab-content hidden">
                         <div class="raffle-container">
                             <h2 class="raffle-title">Sorteio</h2>
@@ -739,7 +820,6 @@
                         </div>
                     </div>
                     
-                    <!-- Conteúdo da aba de estatísticas -->
                     <div id="statsTab" class="admin-tab-content hidden">
                         <div class="admin-actions">
                             <button id="clearAllDataBtn" class="btn btn-danger">Limpar Todos os Dados</button>
@@ -750,13 +830,14 @@
                             <p>Usuários ativos: <span id="activeUsers">0</span></p>
                             <p>Usuários que completaram: <span id="completedUsers">0</span></p>
                             <p>Média de pontuação: <span id="averageScore">0</span></p>
+                            <p>Maior pontuação: <span id="highestScore">0</span></p>
+                            <p>Menor pontuação: <span id="lowestScore">0</span></p>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
         
-        <!-- Tela de Aguardando Sorteio -->
         <div id="waitingScreen" class="screen hidden">
             <div class="waiting-container">
                 <h1 class="waiting-title">Quiz Finalizado!</h1>
@@ -771,7 +852,6 @@
             </div>
         </div>
         
-        <!-- Modal de Acesso Admin -->
         <div id="adminModal" class="modal hidden">
             <div class="modal-content">
                 <h2 style="margin-bottom: 20px;">Acesso Administrativo</h2>
@@ -786,7 +866,6 @@
             </div>
         </div>
 
-        <!-- Modal de Confirmação -->
         <div id="confirmModal" class="modal hidden">
             <div class="modal-content">
                 <h2 style="margin-bottom: 20px;" id="confirmModalTitle">Confirmar Ação</h2>
@@ -800,22 +879,19 @@
     </div>
 
     <script>
-        // 🔥 CONFIGURAÇÃO DO FIREBASE - COLE SUAS CREDENCIAIS AQUI
         const firebaseConfig = {
-            apiKey: "AIzaSyDrPWL9gybw6I-TYhP-NK7OJfaDlt482II",
-            authDomain: "sipatgame-b7bd2.firebaseapp.com",
-            databaseURL: "https://sipatgame-b7bd2-default-rtdb.firebaseio.com",
-            projectId: "sipatgame-b7bd2",
-            storageBucket: "sipatgame-b7bd2.firebasestorage.app",
-            messagingSenderId: "825473535062",
-            appId: "1:825473535062:web:a1696fbbf7c750a7a03ff7"
+            apiKey: "AIzaSyBwnH3zfBd9b52Ge6UejhotmFSBEup8c1g",
+            authDomain: "gamesipat-d7b83.firebaseapp.com",
+            databaseURL: "https://gamesipat-d7b83-default-rtdb.firebaseio.com",
+            projectId: "gamesipat-d7b83",
+            storageBucket: "gamesipat-d7b83.firebasestorage.app",
+            messagingSenderId: "475598194452",
+            appId: "1:475598194452:web:efa84ef3313df30ab3a401"
         };
 
-        // Inicializar Firebase
         firebase.initializeApp(firebaseConfig);
         const database = firebase.database();
 
-        // Dados do quiz
         let users = [];
         let currentUser = null;
         let questions = [];
@@ -827,7 +903,6 @@
         let isAdmin = false;
         const ADMIN_PASSWORD = "HMBTi@2025";
 
-        // Elementos DOM
         const connectionStatus = document.getElementById('connectionStatus');
         const loginScreen = document.getElementById('loginScreen');
         const quizScreen = document.getElementById('quizScreen');
@@ -855,6 +930,7 @@
         const questionForm = document.getElementById('questionForm');
         const questionsList = document.getElementById('questionsList');
         const usersTableBody = document.getElementById('usersTableBody');
+        const adminRankingBody = document.getElementById('adminRankingBody');
         const raffleDisplay = document.getElementById('raffleDisplay');
         const startRaffleBtn = document.getElementById('startRaffleBtn');
         const resetRaffleBtn = document.getElementById('resetRaffleBtn');
@@ -863,21 +939,20 @@
         const cancelAdminBtn = document.getElementById('cancelAdminBtn');
         const clearUsersBtn = document.getElementById('clearUsersBtn');
         const resetAttemptsBtn = document.getElementById('resetAttemptsBtn');
+        const exportRankingBtn = document.getElementById('exportRankingBtn');
         const clearAllDataBtn = document.getElementById('clearAllDataBtn');
         const confirmActionBtn = document.getElementById('confirmActionBtn');
         const cancelActionBtn = document.getElementById('cancelActionBtn');
         const confirmModalTitle = document.getElementById('confirmModalTitle');
         const confirmModalMessage = document.getElementById('confirmModalMessage');
 
-        // Inicialização
         document.addEventListener('DOMContentLoaded', function() {
             initializeFirebase();
             setupEventListeners();
+            loadDefaultQuestions();
         });
 
-        // 🔥 FUNÇÕES FIREBASE
         function initializeFirebase() {
-            // Monitorar status da conexão
             database.ref('.info/connected').on('value', function(snapshot) {
                 if (snapshot.val() === true) {
                     connectionStatus.textContent = "✅ Conectado";
@@ -890,7 +965,6 @@
                 }
             });
 
-            // Carregar usuários em tempo real
             database.ref('users').on('value', function(snapshot) {
                 const firebaseUsers = snapshot.val();
                 if (firebaseUsers) {
@@ -898,6 +972,9 @@
                     updateRanking();
                     if (document.getElementById('usersTableBody')) {
                         loadUsersTable();
+                    }
+                    if (document.getElementById('adminRankingBody')) {
+                        loadAdminRanking();
                     }
                     if (document.getElementById('statsContent')) {
                         updateStats();
@@ -907,15 +984,16 @@
                 }
             });
 
-            // Carregar perguntas
             database.ref('questions').on('value', function(snapshot) {
                 const firebaseQuestions = snapshot.val();
                 if (firebaseQuestions) {
                     questions = Object.values(firebaseQuestions);
+                    console.log(`Carregadas ${questions.length} perguntas do Firebase`);
                     if (document.getElementById('questionsList')) {
                         loadQuestionsList();
                     }
                 } else {
+                    console.log('Nenhuma pergunta encontrada no Firebase, carregando padrão...');
                     loadDefaultQuestions();
                 }
             });
@@ -953,10 +1031,37 @@
             
             clearUsersBtn.addEventListener('click', () => clearAllUsers());
             resetAttemptsBtn.addEventListener('click', () => resetAllAttempts());
+            exportRankingBtn.addEventListener('click', () => exportRanking());
             clearAllDataBtn.addEventListener('click', () => clearAllData());
         }
 
-        // 🔥 FUNÇÕES PRINCIPAIS ATUALIZADAS
+        function generateRandomQuestionsForUser() {
+            if (questions.length === 0) {
+                console.error('Nenhuma pergunta disponível');
+                return;
+            }
+
+            const availableQuestions = [...questions];
+            userQuestions = [];
+            
+            for (let i = availableQuestions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [availableQuestions[i], availableQuestions[j]] = [availableQuestions[j], availableQuestions[i]];
+            }
+            
+            const questionsToSelect = Math.min(10, availableQuestions.length);
+            for (let i = 0; i < questionsToSelect; i++) {
+                userQuestions.push(availableQuestions[i]);
+            }
+            
+            console.log(`Geradas ${userQuestions.length} perguntas aleatórias para o usuário`);
+            
+            if (currentUser) {
+                currentUser.currentAttempt.userQuestions = userQuestions;
+                updateCurrentUserInFirebase();
+            }
+        }
+
         function handleLogin(e) {
             e.preventDefault();
             
@@ -965,7 +1070,6 @@
             const department = document.getElementById('department').value;
             const phone = document.getElementById('phone').value;
 
-            // Verificar se usuário já existe
             const existingUser = users.find(u => u.phone === phone);
             
             if (existingUser) {
@@ -974,8 +1078,8 @@
                     return;
                 }
                 currentUser = existingUser;
+                console.log('Usuário existente encontrado:', currentUser.name);
             } else {
-                // Criar novo usuário
                 const newUser = {
                     id: Date.now().toString(),
                     name: fullName,
@@ -1000,9 +1104,9 @@
                     alert('Erro ao cadastrar usuário. Tente novamente.');
                     return;
                 });
+                console.log('Novo usuário criado:', currentUser.name);
             }
 
-            generateRandomQuestionsForUser();
             checkUserStatus();
         }
 
@@ -1017,37 +1121,32 @@
             if (currentUser.attempts >= 3) {
                 showWaitingScreen();
             } else {
-                // Reiniciar dados da tentativa atual
-                currentUser.currentAttempt = {
-                    score: 0,
-                    answers: [],
-                    currentQuestion: 0,
-                    userQuestions: currentUser.currentAttempt?.userQuestions || []
-                };
-                currentQuestionIndex = 0;
-                userAnswers = [];
+                console.log('Gerando novas perguntas aleatórias para a tentativa');
+                generateRandomQuestionsForUser();
                 
-                // Se não há perguntas para o usuário, gerar novas
-                if (!currentUser.currentAttempt.userQuestions || currentUser.currentAttempt.userQuestions.length === 0) {
-                    generateRandomQuestionsForUser();
-                } else {
-                    userQuestions = currentUser.currentAttempt.userQuestions;
-                }
-                
-                showQuizScreen();
+                setTimeout(() => {
+                    currentUser.currentAttempt = {
+                        score: 0,
+                        answers: [],
+                        currentQuestion: 0,
+                        userQuestions: userQuestions
+                    };
+                    currentQuestionIndex = 0;
+                    userAnswers = [];
+                    
+                    showQuizScreen();
+                }, 500);
             }
         }
 
         function showQuizScreen() {
             animateScreenTransition(loginScreen, quizScreen);
             
-            // Atualizar informações do usuário
             userName.textContent = currentUser.name;
             userScore.textContent = `Pontuação: ${currentUser.currentAttempt.score}`;
             userAvatar.textContent = currentUser.name.charAt(0).toUpperCase();
             attemptsInfo.textContent = `Tentativas: ${currentUser.attempts}/3`;
             
-            // Mostrar/ocultar botão de admin
             adminBtn.classList.add('hidden');
             
             showCurrentQuestion();
@@ -1060,10 +1159,8 @@
                 questionText.textContent = question.text;
                 questionCounter.textContent = `Pergunta ${currentQuestionIndex + 1} de ${userQuestions.length}`;
                 
-                // Limpar opções anteriores
                 optionsContainer.innerHTML = '';
                 
-                // Adicionar novas opções
                 question.options.forEach((option, index) => {
                     const optionElement = document.createElement('div');
                     optionElement.className = 'option';
@@ -1071,12 +1168,10 @@
                     optionElement.dataset.index = index;
                     
                     optionElement.addEventListener('click', function() {
-                        // Remover seleção anterior
                         document.querySelectorAll('.option').forEach(opt => {
                             opt.classList.remove('selected');
                         });
                         
-                        // Selecionar esta opção
                         this.classList.add('selected');
                         selectedOption = parseInt(this.dataset.index);
                     });
@@ -1084,12 +1179,10 @@
                     optionsContainer.appendChild(optionElement);
                 });
                 
-                // Resetar estado dos botões
                 submitBtn.classList.remove('hidden');
                 nextBtn.classList.add('hidden');
                 selectedOption = null;
                 
-                // Verificar se a pergunta já foi respondida
                 if (currentUser.currentAttempt.answers[currentQuestionIndex] !== undefined) {
                     const userAnswer = currentUser.currentAttempt.answers[currentQuestionIndex];
                     document.querySelectorAll('.option').forEach(opt => {
@@ -1107,7 +1200,6 @@
                     nextBtn.classList.remove('hidden');
                 }
             } else {
-                // Quiz finalizado - incrementar tentativas
                 finishQuiz();
             }
         }
@@ -1118,10 +1210,8 @@
                 return;
             }
             
-            // Registrar resposta
             currentUser.currentAttempt.answers[currentQuestionIndex] = selectedOption;
             
-            // Verificar se a resposta está correta
             const isCorrect = selectedOption === userQuestions[currentQuestionIndex].correct;
             
             if (isCorrect) {
@@ -1129,7 +1219,6 @@
                 userScore.textContent = `Pontuação: ${currentUser.currentAttempt.score}`;
             }
             
-            // Mostrar resposta correta/incorreta
             document.querySelectorAll('.option').forEach(opt => {
                 const optionIndex = parseInt(opt.dataset.index);
                 
@@ -1154,15 +1243,13 @@
         }
 
         function finishQuiz() {
-            // Atualizar pontuação final e incrementar tentativas
             currentUser.score = Math.max(currentUser.score, currentUser.currentAttempt.score);
             currentUser.attempts += 1;
-            
+
             updateCurrentUserInFirebase().then(() => {
                 if (currentUser.attempts >= 3) {
                     showWaitingScreen();
                 } else {
-                    // Reiniciar para próxima tentativa
                     currentQuestionIndex = 0;
                     currentUser.currentAttempt = {
                         score: 0,
@@ -1170,19 +1257,19 @@
                         currentQuestion: 0,
                         userQuestions: []
                     };
-                    showQuizScreen();
+                    
+                    setTimeout(() => {
+                        checkUserStatus();
+                    }, 1000);
                 }
             });
         }
 
         function updateRanking() {
-            // Ordenar usuários por pontuação (decrescente)
             const sortedUsers = [...users].sort((a, b) => b.score - a.score);
             
-            // Limpar ranking anterior
             rankingList.innerHTML = '';
             
-            // Adicionar usuários ao ranking
             sortedUsers.forEach((user, index) => {
                 const rankingItem = document.createElement('li');
                 rankingItem.className = 'ranking-item';
@@ -1201,33 +1288,123 @@
             });
         }
 
-        // 🔥 FUNÇÕES DO ADMIN
+        function loadAdminRanking() {
+            const sortedUsers = [...users].sort((a, b) => b.score - a.score);
+            
+            adminRankingBody.innerHTML = '';
+            
+            sortedUsers.forEach((user, index) => {
+                const row = document.createElement('tr');
+                
+                let badgeClass = '';
+                let badgeText = index + 1;
+                
+                if (index === 0) {
+                    badgeClass = 'gold';
+                } else if (index === 1) {
+                    badgeClass = 'silver';
+                } else if (index === 2) {
+                    badgeClass = 'bronze';
+                }
+                
+                let status = 'Ativo';
+                let statusClass = 'btn-success';
+                
+                if (user.attempts >= 3) {
+                    status = 'Finalizado';
+                    statusClass = 'btn-secondary';
+                } else if (user.attempts > 0) {
+                    status = 'Em andamento';
+                    statusClass = 'btn-warning';
+                } else {
+                    status = 'Não iniciado';
+                    statusClass = 'btn-info';
+                }
+                
+                row.innerHTML = `
+                    <td>
+                        ${badgeClass ? `<span class="ranking-badge ${badgeClass}">${badgeText}</span>` : `<span class="ranking-badge">${badgeText}</span>`}
+                    </td>
+                    <td><strong>${user.name}</strong></td>
+                    <td>${user.company}</td>
+                    <td>${user.department}</td>
+                    <td><strong>${user.score}</strong></td>
+                    <td>${user.attempts}/3</td>
+                    <td><span class="btn ${statusClass}" style="padding: 4px 8px; font-size: 0.8rem;">${status}</span></td>
+                `;
+                
+                adminRankingBody.appendChild(row);
+            });
+            
+            if (sortedUsers.length === 0) {
+                adminRankingBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 20px;">
+                            Nenhum usuário participou do quiz ainda.
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        function exportRanking() {
+
+            const sortedUsers = [...users].sort((a, b) => b.score - a.score);
+            
+            let csvContent = "Posição,Nome,Empresa,Setor,Pontuação,Tentativas,Status\n";
+            
+            sortedUsers.forEach((user, index) => {
+                let status = 'Ativo';
+                if (user.attempts >= 3) {
+                    status = 'Finalizado';
+                } else if (user.attempts > 0) {
+                    status = 'Em andamento';
+                } else {
+                    status = 'Não iniciado';
+                }
+                
+                csvContent += `${index + 1},${user.name},${user.company},${user.department},${user.score},${user.attempts}/3,${status}\n`;
+            });
+            
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            
+            link.setAttribute("href", url);
+            link.setAttribute("download", "ranking_quiz.csv");
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            alert('Ranking exportado com sucesso!');
+        }
+
         function showAdminScreen() {
             isAdmin = true;
             adminBtn.classList.remove('hidden');
             animateScreenTransition(quizScreen, adminScreen);
             loadQuestionsList();
             loadUsersTable();
+            loadAdminRanking();
             updateStats();
         }
 
         function switchAdminTab(tabName) {
-            // Remover classe active de todas as abas
             adminTabs.forEach(t => t.classList.remove('active'));
-            // Adicionar classe active à aba clicada
             document.querySelector(`.admin-tab[data-tab="${tabName}"]`).classList.add('active');
-            
-            // Esconder todos os conteúdos de aba
+        
             document.querySelectorAll('.admin-tab-content').forEach(content => {
                 content.classList.add('hidden');
             });
             
-            // Mostrar o conteúdo da aba correspondente
             document.getElementById(`${tabName}Tab`).classList.remove('hidden');
             
-            // Atualizar dados específicos da aba
             if (tabName === 'users') {
                 loadUsersTable();
+            } else if (tabName === 'ranking') {
+                loadAdminRanking();
             } else if (tabName === 'stats') {
                 updateStats();
             }
@@ -1281,12 +1458,19 @@
 
         function updateStats() {
             document.getElementById('totalUsers').textContent = users.length;
-            document.getElementById('activeUsers').textContent = users.filter(u => u.attempts < 3).length;
+            document.getElementById('activeUsers').textContent = users.filter(u => u.attempts < 3 && u.attempts > 0).length;
             document.getElementById('completedUsers').textContent = users.filter(u => u.attempts >= 3).length;
             
-            const average = users.length > 0 ? 
-                (users.reduce((sum, user) => sum + user.score, 0) / users.length).toFixed(2) : '0';
+            const scores = users.map(u => u.score).filter(score => score > 0);
+            const average = scores.length > 0 ? 
+                (scores.reduce((sum, score) => sum + score, 0) / scores.length).toFixed(2) : '0';
             document.getElementById('averageScore').textContent = average;
+            
+            const highestScore = scores.length > 0 ? Math.max(...scores) : 0;
+            document.getElementById('highestScore').textContent = highestScore;
+            
+            const lowestScore = scores.length > 0 ? Math.min(...scores) : 0;
+            document.getElementById('lowestScore').textContent = lowestScore;
         }
 
         function handleAddQuestion(e) {
@@ -1303,13 +1487,11 @@
             
             const options = Array.from(optionTexts).map(input => input.value);
             
-            // Verificar se todas as opções foram preenchidas
             if (options.some(opt => opt.trim() === '')) {
                 alert('Por favor, preencha todas as opções.');
                 return;
             }
             
-            // Adicionar nova pergunta
             const newQuestion = {
                 id: Date.now().toString(),
                 text: questionText,
@@ -1319,7 +1501,6 @@
             
             questions.push(newQuestion);
             
-            // Salvar no Firebase
             saveQuestionsToFirebase().then(() => {
                 document.getElementById('questionTextAdmin').value = '';
                 optionTexts.forEach(input => input.value = '');
@@ -1338,13 +1519,391 @@
             }
         }
 
-        // 🔥 FUNÇÕES DE LIMPEZA
+        function loadDefaultQuestions() {
+
+            database.ref('questions').once('value').then((snapshot) => {
+                if (!snapshot.exists()) {
+                    console.log('Carregando 60 perguntas padrão...');
+                    questions = [
+ {
+                            id: "1",
+                            text: "A SIPAT tem como principal objetivo:",
+                            options: ["Aumentar a produtividade", "Realizar confraternizações", "Conscientizar sobre saúde e segurança", "Avaliar desempenho dos funcionários"],
+                            correct: 2
+                        },
+                        {
+                            id: "2", 
+                            text: "Uma das responsabilidades da CIPAA é:",
+                            options: ["Contratar novos funcionários", "Registrar ponto dos colaboradores", "Prevenir acidentes e doenças ocupacionais", "Controlar estoque"],
+                            correct: 2
+                        },
+                        {
+                            id: "3",
+                            text: "SIPAT significa:",
+                            options: ["Semana Interna de Pesquisa e Trabalho", "Semana Interna de Prevenção de Acidentes no Trabalho", "Sistema Integrado de Proteção ao Trabalhador", "Sistema Interno de Avaliação de Processos"],
+                            correct: 1
+                        },
+                        {
+                            id: "4",
+                            text: "A melhor forma de prevenir acidentes é:",
+                            options: ["Trabalhar mais rápido", "Ignorar procedimentos", "Cumprir normas e usar EPI", "Confiar apenas na experiência"],
+                            correct: 2
+                        },
+                        {
+                            id: "5",
+                            text: "A CIPAA deve atuar de forma:",
+                            options: ["Punitiva", "Política", "Colaborativa e preventiva", "Indiferente"],
+                            correct: 2
+                        },
+                        {
+                            id: "6",
+                            text: "Durante a SIPAT, é comum a realização de:",
+                            options: ["Jogos de azar", "Ações educativas", "Demissões", "Redução salarial"],
+                            correct: 1
+                        },
+                        {
+                            id: "7",
+                            text: "O EPI é fornecido pelo:",
+                            options: ["Trabalhador", "Governo", "Empregador", "Depósito de materiais"],
+                            correct: 2
+                        },
+                        {
+                            id: "8",
+                            text: "A prevenção de acidentes depende:",
+                            options: ["Só da CIPA", "Só do empregador", "Só da experiência", "De todos"],
+                            correct: 3
+                        },
+                        {
+                            id: "9",
+                            text: "NR significa:",
+                            options: ["Norma de Registro", "Norma Regulamentadora", "Número de Regras", "Norma Regular"],
+                            correct: 1
+                        },
+                        {
+                            id: "10",
+                            text: "O uso de EPI é:",
+                            options: ["Facultativo", "Obrigatório", "Opcional por setor", "Aceito apenas em canteiros de obra"],
+                            correct: 1
+                        },
+                        {
+                            id: "11",
+                            text: "O PCA é um programa voltado para:",
+                            options: ["Altura", "Ruído", "Iluminação", "Ergonomia"],
+                            correct: 1
+                        },
+                        {
+                            id: "12",
+                            text: "Em caso de risco, o trabalhador deve:",
+                            options: ["Continuar trabalhando", "Avisar o colega apenas", "Reportar imediatamente ao supervisor", "Ignorar"],
+                            correct: 2
+                        },
+                        {
+                            id: "13",
+                            text: "A SIPAT ocorre normalmente:",
+                            options: ["Uma vez ao ano", "A cada cinco anos", "Apenas quando há acidentes", "Quando a empresa quiser"],
+                            correct: 0
+                        },
+                        {
+                            id: "14",
+                            text: "O principal objetivo do DDS é:",
+                            options: ["Marcar presença", "Reunião rápida de segurança", "Cobrança de metas", "Dividir tarefas"],
+                            correct: 1
+                        },
+                        {
+                            id: "15",
+                            text: "A ergonomia busca:",
+                            options: ["Reduzir pausas", "Melhorar a interação trabalhador-ambiente", "Aumentar ritmo", "Diminuir conforto"],
+                            correct: 1
+                        },
+                        {
+                            id: "16",
+                            text: "O EPI correto para risco de queda é:",
+                            options: ["Óculos", "Luva", "Cinto de segurança tipo paraquedista", "Sapato comum"],
+                            correct: 2
+                        },
+                        {
+                            id: "17",
+                            text: "Cabe ao trabalhador:",
+                            options: ["Não usar EPI", "Seguir normas de segurança", "Criar novas regras", "Ignorar riscos"],
+                            correct: 1
+                        },
+                        {
+                            id: "18",
+                            text: "Uma postura inadequada pode gerar:",
+                            options: ["Benefícios", "Menos fadiga", "Doenças osteomusculares", "Mais disposição"],
+                            correct: 2
+                        },
+                        {
+                            id: "19",
+                            text: "O PCMSO é um documento que visa:",
+                            options: ["Gestão financeira", "Saúde ocupacional", "Controle de estoque", "Somente atestado"],
+                            correct: 1
+                        },
+                        {
+                            id: "20",
+                            text: "A SIPAT envolve:",
+                            options: ["Prevenção e conscientização", "Somente palestras médicas", "Campanhas visuais", "Reuniões administrativas e brincadeiras"],
+                            correct: 0
+                        },
+                        {
+                            id: "21",
+                            text: "Acidente típico ocorre:",
+                            options: ["Fora do horário", "Durante atividades de trabalho", "Durante férias", "No fim de semana ou folga"],
+                            correct: 1
+                        },
+                        {
+                            id: "22",
+                            text: "Acidente de trajeto acontece:",
+                            options: ["Dentro do trabalho", "No transporte público em viagem", "No caminho entre casa e trabalho", "Apenas ao dirigir"],
+                            correct: 2
+                        },
+                        {
+                            id: "23",
+                            text: "Exemplo de acidente típico:",
+                            options: ["Escorregar no caminho de casa", "Cortar a mão ao manusear máquina", "Cair jogando futebol", "Bater o carro no fim de semana"],
+                            correct: 1
+                        },
+                        {
+                            id: "24",
+                            text: "Material biológico inclui:",
+                            options: ["Óleo de máquina", "Sangue e fluidos corporais", "Água quente e perfuro cortante", "Poeira"],
+                            correct: 1
+                        },
+                        {
+                            id: "25",
+                            text: "Acidente com material biológico pode ocorrer:",
+                            options: ["Em escritório apenas", "Ao manusear objetos perfurocortantes", "Somente em hospitais", "Só com médicos"],
+                            correct: 1
+                        },
+                        {
+                            id: "26",
+                            text: "Uma forma segura de descartar agulhas é:",
+                            options: ["No lixo comum", "Em cima do carrinho", "Em caixa coletora rígida", "Em caixa coletora rígida laranja"],
+                            correct: 2
+                        },
+                        {
+                            id: "27",
+                            text: "O acidente de trajeto é reconhecido como:",
+                            options: ["Falta injustificada", "Doença comum", "Acidente de trabalho", "Ocorrência pessoal com falha de processos"],
+                            correct: 2
+                        },
+                        {
+                            id: "28",
+                            text: "Um acidente ocupacional com sangue exige:",
+                            options: ["Somente correr para o SESMT", "Higienização da área e notificação", "Jogar água", "Guardar a seringa"],
+                            correct: 1
+                        },
+                        {
+                            id: "29",
+                            text: "Se um trabalhador se fere com agulha, deve:",
+                            options: ["Esconder", "Lavar mãos e procurar atendimento imediato", "Continuar trabalhando", "Secar com pano, vim no SESMT e depois ir no PS"],
+                            correct: 1
+                        },
+                        {
+                            id: "30",
+                            text: "A melhor prevenção contra perfurocortantes é:",
+                            options: ["Improvisar equipamentos", "Usar EPI e seguir protocolos", "Trabalhar mais rápido", "Usar luvas"],
+                            correct: 1
+                        },
+                        {
+                            id: "31",
+                            text: "Um acidente de trajeto ocorre também quando:",
+                            options: ["Vai almoçar no shopping", "Se desloca para curso obrigatório da empresa", "Sai para comprar algo pessoal", "Visita amigo"],
+                            correct: 1
+                        },
+                        {
+                            id: "32",
+                            text: "Contato com sangue representa risco de:",
+                            options: ["Hepatites", "Gripe comum", "Gastrite", "Tendinite"],
+                            correct: 0
+                        },
+                        {
+                            id: "33",
+                            text: "Ao presenciar um acidente, a primeira ação é:",
+                            options: ["Filmar", "Proteger o local e acionar ajuda", "Correr", "Culpar alguém"],
+                            correct: 1
+                        },
+                        {
+                            id: "34",
+                            text: "Risco biológico inclui:",
+                            options: ["Vírus e bactérias", "Papel", "Madeira", "Alumínio"],
+                            correct: 0
+                        },
+                        {
+                            id: "35",
+                            text: "Acidente típico com máquina exige:",
+                            options: ["Investigação de causas", "Apenas curativo", "Colocar culpa no operador", "Lavar a máquina"],
+                            correct: 0
+                        },
+                        {
+                            id: "36",
+                            text: "O trajeto interrompido por motivos pessoais:",
+                            options: ["Continua sendo acidente de trajeto", "Não é caracterizado como de trajeto", "Torna-se acidente grave", "Vira acidente típico"],
+                            correct: 1
+                        },
+                        {
+                            id: "37",
+                            text: "Em caso de derramamento de sangue:",
+                            options: ["Limpar com pano", "Usar EPI e produtos adequados", "Usar serragem", "Lavar com água da torneira somente"],
+                            correct: 1
+                        },
+                        {
+                            id: "38",
+                            text: "É exemplo de acidente atípico:",
+                            options: ["Corte com ferramenta", "Queda no corredor da empresa", "Picada de inseto durante serviço externo", "Perfuração com agulha"],
+                            correct: 2
+                        },
+                        {
+                            id: "39",
+                            text: "Todo acidente deve ser:",
+                            options: ["Ignorado", "Ocultado", "Notificado", "Resolvido sem registro"],
+                            correct: 2
+                        },
+                        {
+                            id: "40",
+                            text: "O mapa de risco serve para:",
+                            options: ["Mostrar a produtividade", "Identificar e prevenir riscos", "Aumentar metas", "Avaliar salários"],
+                            correct: 1
+                        },
+                        {
+                            id: "41",
+                            text: "Novembro Azul é uma campanha de prevenção ao:",
+                            options: ["Câncer de pele", "Câncer de mama", "Câncer de próstata", "Câncer de pulmão"],
+                            correct: 2
+                        },
+                        {
+                            id: "42",
+                            text: "O exame responsável pela detecção inicial é:",
+                            options: ["Glicemia", "PSA", "ECG", "Hemograma"],
+                            correct: 1
+                        },
+                        {
+                            id: "43",
+                            text: "A próstata é:",
+                            options: ["Glândula masculina", "Osso da bacia", "Músculo das pernas", "Parte do estômago"],
+                            correct: 0
+                        },
+                        {
+                            id: "44",
+                            text: "Fator de risco para câncer de próstata:",
+                            options: ["Idade acima de 50 anos", "Baixa hidratação", "Excesso de carboidratos", "Pouco sol"],
+                            correct: 0
+                        },
+                        {
+                            id: "45",
+                            text: "Sintomas iniciais geralmente são:",
+                            options: ["Ausentes", "Fortes dores", "Febre alta", "Hemorragia"],
+                            correct: 0
+                        },
+                        {
+                            id: "46",
+                            text: "O PSA mede:",
+                            options: ["Açúcar no sangue", "Proteína produzida pela próstata", "Cálcio", "Função cardíaca"],
+                            correct: 1
+                        },
+                        {
+                            id: "47",
+                            text: "Exame de próstata é recomendado a partir de:",
+                            options: ["20 anos", "40-50 anos", "65 anos", "18 anos"],
+                            correct: 1
+                        },
+                        {
+                            id: "48",
+                            text: "A prevenção inclui:",
+                            options: ["Alimentação equilibrada", "Sedentarismo", "Excesso de álcool", "Tabagismo"],
+                            correct: 0
+                        },
+                        {
+                            id: "49",
+                            text: "O diagnóstico precoce:",
+                            options: ["Não muda nada", "Aumenta as chances de cura", "Adia tratamento", "Impede tratamentos"],
+                            correct: 1
+                        },
+                        {
+                            id: "50",
+                            text: "O exame de toque:",
+                            options: ["É inútil", "Complementa o PSA", "Substitui o PSA", "Não é recomendado"],
+                            correct: 1
+                        },
+                        {
+                            id: "51",
+                            text: "Fator protetor contra câncer de próstata:",
+                            options: ["Atividade física", "Fumar", "Ingerir álcool regularmente", "Excesso de sal"],
+                            correct: 0
+                        },
+                        {
+                            id: "52",
+                            text: "Homens com histórico familiar devem iniciar exames mais cedo?",
+                            options: ["Não", "Sim", "Apenas após sintomas", "Nunca"],
+                            correct: 1
+                        },
+                        {
+                            id: "53",
+                            text: "A próstata auxilia:",
+                            options: ["No sistema digestivo", "Na produção do sêmen", "Na respiração", "Nas funções renais"],
+                            correct: 1
+                        },
+                        {
+                            id: "54",
+                            text: "Sintoma de alerta:",
+                            options: ["Urinar normalmente", "Dor ao urinar", "Beber água", "Comer legumes"],
+                            correct: 1
+                        },
+                        {
+                            id: "55",
+                            text: "O câncer de próstata é mais comum em:",
+                            options: ["Jovens", "Crianças", "Homens mais velhos", "Mulheres"],
+                            correct: 2
+                        },
+                        {
+                            id: "56",
+                            text: "A principal forma de prevenção é:",
+                            options: ["Check-ups regulares", "Evitar médicos", "Trabalhar mais", "Não beber água"],
+                            correct: 0
+                        },
+                        {
+                            id: "57",
+                            text: "A campanha Novembro Azul incentiva:",
+                            options: ["Silêncio sobre doenças", "Prevenção e cuidado", "Apenas exercícios", "Apenas medicamentos"],
+                            correct: 1
+                        },
+                        {
+                            id: "58",
+                            text: "A confirmação diagnóstica requer:",
+                            options: ["Apenas PSA", "Avaliações complementares", "Somente exame físico", "Exames opcionais"],
+                            correct: 1
+                        },
+                        {
+                            id: "59",
+                            text: "O câncer de próstata pode ser:",
+                            options: ["Totalmente evitado", "Tratado com alta chance de cura", "Transmitido pelo ar", "Sempre sintomático"],
+                            correct: 1
+                        },
+                        {
+                            id: "60",
+                            text: "Preconceito sobre exames impede:",
+                            options: ["Prevenção", "Cura", "Diagnóstico precoce", "Todas as anteriores"],
+                            correct: 3
+                        }
+                    ];
+
+                    
+                    saveQuestionsToFirebase().then(() => {
+                        console.log('60 perguntas padrão carregadas com sucesso!');
+                    });
+                } else {
+                    console.log('Perguntas já existem no Firebase, não carregando padrão');
+                }
+            });
+        }
+
         function clearAllUsers() {
             if (confirm('Tem certeza que deseja remover TODOS os usuários?')) {
                 database.ref('users').remove().then(() => {
                     users = [];
                     currentUser = null;
                     if (document.getElementById('usersTableBody')) loadUsersTable();
+                    if (document.getElementById('adminRankingBody')) loadAdminRanking();
                     if (document.getElementById('statsContent')) updateStats();
                     alert('Todos os usuários foram removidos com sucesso!');
                 });
@@ -1368,6 +1927,7 @@
                 
                 database.ref().update(updates).then(() => {
                     if (document.getElementById('usersTableBody')) loadUsersTable();
+                    if (document.getElementById('adminRankingBody')) loadAdminRanking();
                     if (document.getElementById('statsContent')) updateStats();
                     alert('Tentativas resetadas com sucesso!');
                 });
@@ -1383,57 +1943,10 @@
                     loadDefaultQuestions();
                     if (document.getElementById('questionsList')) loadQuestionsList();
                     if (document.getElementById('usersTableBody')) loadUsersTable();
+                    if (document.getElementById('adminRankingBody')) loadAdminRanking();
                     if (document.getElementById('statsContent')) updateStats();
                     alert('Todos os dados foram limpos!');
                 });
-            }
-        }
-
-        // 🔥 FUNÇÃO PARA CARREGAR PERGUNTAS PADRÃO
-        function loadDefaultQuestions() {
-            questions = [
-                {
-                    id: "1",
-                    text: "A SIPAT tem como principal objetivo:",
-                    options: ["Aumentar a produtividade", "Realizar confraternizações", "Conscientizar sobre saúde e segurança", "Avaliar desempenho dos funcionários"],
-                    correct: 2
-                },
-                {
-                    id: "2", 
-                    text: "Uma das responsabilidades da CIPAA é:",
-                    options: ["Contratar novos funcionários", "Registrar ponto dos colaboradores", "Prevenir acidentes e doenças ocupacionais", "Controlar estoque"],
-                    correct: 2
-                },
-                {
-                    id: "3",
-                    text: "SIPAT significa:",
-                    options: ["Semana Interna de Pesquisa e Trabalho", "Semana Interna de Prevenção de Acidentes no Trabalho", "Sistema Integrado de Proteção ao Trabalhador", "Sistema Interno de Avaliação de Processos"],
-                    correct: 1
-                },
-                // ... (adicione todas as 60 perguntas aqui)
-                // Por questão de espaço, estou colocando só 3 como exemplo
-                // Você precisa adicionar as outras 57 perguntas
-            ];
-            
-            saveQuestionsToFirebase();
-        }
-
-        // 🔥 FUNÇÃO PARA GERAR PERGUNTAS ALEATÓRIAS
-        function generateRandomQuestionsForUser() {
-            const availableQuestions = [...questions];
-            userQuestions = [];
-            
-            // Selecionar 10 perguntas aleatórias
-            for (let i = 0; i < 10 && availableQuestions.length > 0; i++) {
-                const randomIndex = Math.floor(Math.random() * availableQuestions.length);
-                userQuestions.push(availableQuestions[randomIndex]);
-                availableQuestions.splice(randomIndex, 1);
-            }
-            
-            // Salvar as perguntas do usuário
-            if (currentUser) {
-                currentUser.currentAttempt.userQuestions = userQuestions;
-                updateCurrentUserInFirebase();
             }
         }
 
@@ -1443,7 +1956,6 @@
         }
 
         function startRaffle() {
-            // Filtrar usuários que completaram o quiz
             const eligibleUsers = users.filter(user => user.attempts >= 3);
             
             if (eligibleUsers.length === 0) {
@@ -1463,7 +1975,6 @@
                     clearInterval(interval);
                     raffleDisplay.classList.remove('pulse');
                     
-                    // Resultado final
                     const winnerIndex = Math.floor(Math.random() * eligibleUsers.length);
                     raffleDisplay.textContent = `🎉 ${eligibleUsers[winnerIndex].name} 🎉`;
                     raffleDisplay.style.fontSize = '2.5rem';
@@ -1533,7 +2044,7 @@
             }
         }
 
-        // Atualizar ranking em tempo real
+
         setInterval(() => {
             if (currentUser && !quizScreen.classList.contains('hidden')) {
                 updateRanking();
