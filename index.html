@@ -628,13 +628,13 @@
             font-size: 0.8rem;
         }
 
-        .users-table th:nth-child(7),
-        .users-table td:nth-child(7) {
+        .users-table th:nth-child(8),
+        .users-table td:nth-child(8) {
             text-align: center;
         }
 
-        .admin-ranking-table th:nth-child(7),
-        .admin-ranking-table td:nth-child(7) {
+        .admin-ranking-table th:nth-child(8),
+        .admin-ranking-table td:nth-child(8) {
             text-align: center;
         }
         
@@ -700,6 +700,10 @@
                     <div class="form-group">
                         <label for="company">Empresa</label>
                         <input type="text" id="company" class="form-control" placeholder="Digite o nome da sua empresa" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="unit">Unidade</label>
+                        <input type="text" id="unit" class="form-control" placeholder="Digite sua unidade" required>
                     </div>
                     <div class="form-group">
                         <label for="department">Setor</label>
@@ -822,6 +826,7 @@
                                 <tr>
                                     <th>Nome</th>
                                     <th>Empresa</th>
+                                    <th>Unidade</th>
                                     <th>Setor</th>
                                     <th>Telefone</th>
                                     <th>Pontuação</th>
@@ -846,6 +851,7 @@
                                         <th width="60px">Pos.</th>
                                         <th>Nome</th>
                                         <th>Empresa</th>
+                                        <th>Unidade</th>
                                         <th>Setor</th>
                                         <th>Pontuação</th>
                                         <th>Status</th>
@@ -931,14 +937,15 @@
 
     <script>
         const firebaseConfig = {
-  apiKey: "AIzaSyBDKYkFMrhNoW0WFKcLtI6x0FQmuXO9P9c",
-  authDomain: "gamesipat-70def.firebaseapp.com",
-  databaseURL: "https://gamesipat-70def-default-rtdb.firebaseio.com",
-  projectId: "gamesipat-70def",
-  storageBucket: "gamesipat-70def.firebasestorage.app",
-  messagingSenderId: "358073199810",
-  appId: "1:358073199810:web:b1815dfd4d6fdc951a5f5b"
-};
+            apiKey: "AIzaSyBDKYkFMrhNoW0WFKcLtI6x0FQmuXO9P9c",
+            authDomain: "gamesipat-70def.firebaseapp.com",
+            databaseURL: "https://gamesipat-70def-default-rtdb.firebaseio.com",
+            projectId: "gamesipat-70def",
+            storageBucket: "gamesipat-70def.firebasestorage.app",
+            messagingSenderId: "358073199810",
+            appId: "1:358073199810:web:b1815dfd4d6fdc951a5f5b"
+        };
+        
         firebase.initializeApp(firebaseConfig);
         const database = firebase.database();
 
@@ -1137,6 +1144,7 @@
             
             const fullName = document.getElementById('fullName').value;
             const company = document.getElementById('company').value;
+            const unit = document.getElementById('unit').value;
             const department = document.getElementById('department').value;
             const phone = document.getElementById('phone').value;
 
@@ -1154,6 +1162,7 @@
                 id: Date.now().toString(),
                 name: fullName,
                 company: company,
+                unit: unit,
                 department: department,
                 phone: phone,
                 score: 0,
@@ -1355,6 +1364,7 @@
                 row.innerHTML = `
                     <td>${user.name}</td>
                     <td>${user.company}</td>
+                    <td>${user.unit}</td>
                     <td>${user.department}</td>
                     <td>${user.phone}</td>
                     <td>${user.score}</td>
@@ -1377,7 +1387,7 @@
             if (users.length === 0) {
                 usersTableBody.innerHTML = `
                     <tr>
-                        <td colspan="7" style="text-align: center; padding: 20px;">
+                        <td colspan="8" style="text-align: center; padding: 20px;">
                             Nenhum usuário cadastrado.
                         </td>
                     </tr>
@@ -1418,6 +1428,7 @@
                     </td>
                     <td><strong>${user.name}</strong></td>
                     <td>${user.company}</td>
+                    <td>${user.unit}</td>
                     <td>${user.department}</td>
                     <td><strong>${user.score}</strong></td>
                     <td><span class="btn ${statusClass}" style="padding: 4px 8px; font-size: 0.8rem;">${status}</span></td>
@@ -1439,14 +1450,13 @@
             if (sortedUsers.length === 0) {
                 adminRankingBody.innerHTML = `
                     <tr>
-                        <td colspan="7" style="text-align: center; padding: 20px;">
+                        <td colspan="8" style="text-align: center; padding: 20px;">
                             Nenhum usuário participou do quiz ainda.
                         </td>
                     </tr>
                 `;
             }
         }
-
 
         function resetUserAttempt(userId) {
             const user = users.find(u => u.id === userId);
@@ -1537,12 +1547,12 @@
         function exportRanking() {
             const sortedUsers = [...users].sort((a, b) => b.score - a.score);
             
-            let csvContent = "Posição,Nome,Empresa,Setor,Pontuação,Status\n";
+            let csvContent = "Posição,Nome,Empresa,Unidade,Setor,Pontuação,Status\n";
             
             sortedUsers.forEach((user, index) => {
                 let status = user.attempts >= 1 ? 'Finalizado' : 'Não iniciado';
                 
-                csvContent += `${index + 1},${user.name},${user.company},${user.department},${user.score},${status}\n`;
+                csvContent += `${index + 1},${user.name},${user.company},${user.unit},${user.department},${user.score},${status}\n`;
             });
             
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -2091,17 +2101,14 @@
             });
         }
 
-        // OUTRAS FUNÇÕES
         function startRaffle() {
-            // Filtrar usuários que completaram o quiz
-            const eligibleUsers = users.filter(user => user.attempts >= 1); // MUDANÇA: Agora é >= 1
+            const eligibleUsers = users.filter(user => user.attempts >= 1);
             
             if (eligibleUsers.length === 0) {
                 raffleDisplay.textContent = "Nenhum participante elegível para o sorteio";
                 return;
             }
             
-            // Animação de sorteio
             let counter = 0;
             const interval = setInterval(() => {
                 const randomIndex = Math.floor(Math.random() * eligibleUsers.length);
@@ -2113,7 +2120,6 @@
                     clearInterval(interval);
                     raffleDisplay.classList.remove('pulse');
                     
-                    // Resultado final
                     const winnerIndex = Math.floor(Math.random() * eligibleUsers.length);
                     raffleDisplay.textContent = `🎉 ${eligibleUsers[winnerIndex].name} 🎉`;
                     raffleDisplay.style.fontSize = '2.5rem';
@@ -2183,7 +2189,6 @@
             }
         }
 
-        // Atualizar ranking em tempo real
         setInterval(() => {
             if (currentUser && !quizScreen.classList.contains('hidden')) {
                 updateRanking();
