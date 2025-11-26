@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quiz Interativo - Tempo Real</title>
+    <title>SIPAT 2025</title>
     
     <!-- Firebase -->
     <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
@@ -127,6 +127,22 @@
             color: rgba(255, 255, 255, 0.7);
         }
         
+        .form-control.error {
+            border: 2px solid var(--danger);
+            background-color: rgba(220, 53, 69, 0.2);
+        }
+        
+        .error-message {
+            color: var(--danger);
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .error-message.show {
+            display: block;
+        }
+        
         .btn {
             padding: 12px 25px;
             border: none;
@@ -170,6 +186,12 @@
         .btn-info {
             background-color: var(--info);
             color: white;
+        }
+        
+        .btn:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+            opacity: 0.6;
         }
         
         /* Tela do Quiz */
@@ -420,9 +442,9 @@
             gap: 10px;
         }
         
-        /* Ranking Administrativo */
+        /* Ranking no ADM */
         .admin-ranking-container {
-            background-color: rgba(0, 0, 0, 0.26);
+            background-color: rgba(255, 255, 255, 0.1);
             border-radius: 10px;
             padding: 20px;
             margin-top: 20px;
@@ -595,6 +617,27 @@
             max-width: 400px;
         }
         
+        .user-actions {
+            display: flex;
+            gap: 5px;
+            justify-content: flex-end;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+
+        .users-table th:nth-child(7),
+        .users-table td:nth-child(7) {
+            text-align: center;
+        }
+
+        .admin-ranking-table th:nth-child(7),
+        .admin-ranking-table td:nth-child(7) {
+            text-align: center;
+        }
+        
         /* Animações */
         @keyframes pulse {
             0% { transform: scale(1); }
@@ -632,6 +675,10 @@
             .admin-tabs {
                 flex-direction: column;
             }
+            
+            .user-actions {
+                flex-direction: column;
+            }
         }
     </style>
 </head>
@@ -661,8 +708,11 @@
                     <div class="form-group">
                         <label for="phone">Número de Telefone</label>
                         <input type="tel" id="phone" class="form-control" placeholder="Digite seu número de telefone" required>
+                        <div id="phoneError" class="error-message">
+                            Este número de telefone já foi utilizado. Cada participante tem apenas 1 tentativa.
+                        </div>
                     </div>
-                    <button type="submit" class="btn btn-primary">Entrar no Quiz</button>
+                    <button type="submit" class="btn btn-primary" id="submitLoginBtn">Entrar no Quiz</button>
                 </form>
                 <div style="text-align: center; margin-top: 20px;">
                     <button id="adminAccessBtn" class="btn btn-info">Acesso Admin</button>
@@ -680,7 +730,7 @@
                             <div id="userScore">Pontuação: 0</div>
                         </div>
                     </div>
-                    <div class="attempts-info" id="attemptsInfo">Tentativas: 0/3</div>
+                    <div class="attempts-info" id="attemptsInfo">Tentativa Única</div>
                     <div>
                         <button id="logoutBtn" class="btn btn-warning">Sair</button>
                         <button id="adminBtn" class="btn btn-secondary hidden">Admin</button>
@@ -775,7 +825,8 @@
                                     <th>Setor</th>
                                     <th>Telefone</th>
                                     <th>Pontuação</th>
-                                    <th>Tentativas</th>
+                                    <th>Status</th>
+                                    <th>Ações</th>
                                 </tr>
                             </thead>
                             <tbody id="usersTableBody">
@@ -797,8 +848,8 @@
                                         <th>Empresa</th>
                                         <th>Setor</th>
                                         <th>Pontuação</th>
-                                        <th>Tentativas</th>
                                         <th>Status</th>
+                                        <th>Ações</th>
                                     </tr>
                                 </thead>
                                 <tbody id="adminRankingBody">
@@ -827,8 +878,8 @@
                         <h3>Estatísticas do Quiz</h3>
                         <div id="statsContent">
                             <p>Total de usuários: <span id="totalUsers">0</span></p>
-                            <p>Usuários ativos: <span id="activeUsers">0</span></p>
                             <p>Usuários que completaram: <span id="completedUsers">0</span></p>
+                            <p>Usuários que não iniciaram: <span id="notStartedUsers">0</span></p>
                             <p>Média de pontuação: <span id="averageScore">0</span></p>
                             <p>Maior pontuação: <span id="highestScore">0</span></p>
                             <p>Menor pontuação: <span id="lowestScore">0</span></p>
@@ -842,8 +893,8 @@
             <div class="waiting-container">
                 <h1 class="waiting-title">Quiz Finalizado!</h1>
                 <div class="waiting-message">
-                    Você completou suas 3 tentativas.<br>
-                    Aguarde o sorteio para saber se foi premiado!
+                    Obrigado por jogar!<br>
+                    Agora aguarde o sorteio para saber se foi premiado!
                 </div>
                 <div class="waiting-animation"></div>
                 <div>
@@ -880,15 +931,14 @@
 
     <script>
         const firebaseConfig = {
-            apiKey: "AIzaSyBwnH3zfBd9b52Ge6UejhotmFSBEup8c1g",
-            authDomain: "gamesipat-d7b83.firebaseapp.com",
-            databaseURL: "https://gamesipat-d7b83-default-rtdb.firebaseio.com",
-            projectId: "gamesipat-d7b83",
-            storageBucket: "gamesipat-d7b83.firebasestorage.app",
-            messagingSenderId: "475598194452",
-            appId: "1:475598194452:web:efa84ef3313df30ab3a401"
-        };
-
+  apiKey: "AIzaSyBDKYkFMrhNoW0WFKcLtI6x0FQmuXO9P9c",
+  authDomain: "gamesipat-70def.firebaseapp.com",
+  databaseURL: "https://gamesipat-70def-default-rtdb.firebaseio.com",
+  projectId: "gamesipat-70def",
+  storageBucket: "gamesipat-70def.firebasestorage.app",
+  messagingSenderId: "358073199810",
+  appId: "1:358073199810:web:b1815dfd4d6fdc951a5f5b"
+};
         firebase.initializeApp(firebaseConfig);
         const database = firebase.database();
 
@@ -911,6 +961,9 @@
         const adminModal = document.getElementById('adminModal');
         const confirmModal = document.getElementById('confirmModal');
         const loginForm = document.getElementById('loginForm');
+        const submitLoginBtn = document.getElementById('submitLoginBtn');
+        const phoneInput = document.getElementById('phone');
+        const phoneError = document.getElementById('phoneError');
         const userName = document.getElementById('userName');
         const userScore = document.getElementById('userScore');
         const userAvatar = document.getElementById('userAvatar');
@@ -1019,6 +1072,8 @@
             confirmAdminBtn.addEventListener('click', handleAdminAccess);
             cancelAdminBtn.addEventListener('click', hideAdminModal);
             
+            phoneInput.addEventListener('input', validatePhone);
+            
             adminTabs.forEach(tab => {
                 tab.addEventListener('click', function() {
                     switchAdminTab(this.getAttribute('data-tab'));
@@ -1033,6 +1088,21 @@
             resetAttemptsBtn.addEventListener('click', () => resetAllAttempts());
             exportRankingBtn.addEventListener('click', () => exportRanking());
             clearAllDataBtn.addEventListener('click', () => clearAllData());
+        }
+
+        function validatePhone() {
+            const phone = phoneInput.value.trim();
+            const existingUser = users.find(u => u.phone === phone);
+            
+            if (existingUser) {
+                phoneInput.classList.add('error');
+                phoneError.classList.add('show');
+                submitLoginBtn.disabled = true;
+            } else {
+                phoneInput.classList.remove('error');
+                phoneError.classList.remove('show');
+                submitLoginBtn.disabled = false;
+            }
         }
 
         function generateRandomQuestionsForUser() {
@@ -1073,39 +1143,38 @@
             const existingUser = users.find(u => u.phone === phone);
             
             if (existingUser) {
-                if (existingUser.attempts >= 3) {
-                    alert('Este usuário já utilizou todas as 3 tentativas disponíveis.');
-                    return;
-                }
-                currentUser = existingUser;
-                console.log('Usuário existente encontrado:', currentUser.name);
-            } else {
-                const newUser = {
-                    id: Date.now().toString(),
-                    name: fullName,
-                    company: company,
-                    department: department,
-                    phone: phone,
-                    score: 0,
-                    attempts: 0,
-                    answers: [],
-                    currentAttempt: {
-                        score: 0,
-                        answers: [],
-                        currentQuestion: 0,
-                        userQuestions: []
-                    },
-                    createdAt: new Date().toISOString()
-                };
-                
-                currentUser = newUser;
-                saveUserToFirebase(newUser).catch(error => {
-                    console.error('Erro ao salvar usuário:', error);
-                    alert('Erro ao cadastrar usuário. Tente novamente.');
-                    return;
-                });
-                console.log('Novo usuário criado:', currentUser.name);
+                phoneInput.classList.add('error');
+                phoneError.classList.add('show');
+                submitLoginBtn.disabled = true;
+                alert('Este número de telefone já foi utilizado. Cada participante tem apenas 1 tentativa única.');
+                return;
             }
+            
+            const newUser = {
+                id: Date.now().toString(),
+                name: fullName,
+                company: company,
+                department: department,
+                phone: phone,
+                score: 0,
+                attempts: 0, 
+                answers: [],
+                currentAttempt: {
+                    score: 0,
+                    answers: [],
+                    currentQuestion: 0,
+                    userQuestions: []
+                },
+                createdAt: new Date().toISOString()
+            };
+            
+            currentUser = newUser;
+            saveUserToFirebase(newUser).catch(error => {
+                console.error('Erro ao salvar usuário:', error);
+                alert('Erro ao cadastrar usuário. Tente novamente.');
+                return;
+            });
+            console.log('Novo usuário criado:', currentUser.name);
 
             checkUserStatus();
         }
@@ -1118,10 +1187,10 @@
         }
 
         function checkUserStatus() {
-            if (currentUser.attempts >= 3) {
+            if (currentUser.attempts >= 1) {
                 showWaitingScreen();
             } else {
-                console.log('Gerando novas perguntas aleatórias para a tentativa');
+                console.log('Gerando novas perguntas aleatórias para a tentativa única');
                 generateRandomQuestionsForUser();
                 
                 setTimeout(() => {
@@ -1145,7 +1214,7 @@
             userName.textContent = currentUser.name;
             userScore.textContent = `Pontuação: ${currentUser.currentAttempt.score}`;
             userAvatar.textContent = currentUser.name.charAt(0).toUpperCase();
-            attemptsInfo.textContent = `Tentativas: ${currentUser.attempts}/3`;
+            attemptsInfo.textContent = `Tentativa Única`;
             
             adminBtn.classList.add('hidden');
             
@@ -1247,21 +1316,7 @@
             currentUser.attempts += 1;
 
             updateCurrentUserInFirebase().then(() => {
-                if (currentUser.attempts >= 3) {
-                    showWaitingScreen();
-                } else {
-                    currentQuestionIndex = 0;
-                    currentUser.currentAttempt = {
-                        score: 0,
-                        answers: [],
-                        currentQuestion: 0,
-                        userQuestions: []
-                    };
-                    
-                    setTimeout(() => {
-                        checkUserStatus();
-                    }, 1000);
-                }
+                showWaitingScreen();
             });
         }
 
@@ -1288,6 +1343,48 @@
             });
         }
 
+        function loadUsersTable() {
+            usersTableBody.innerHTML = '';
+            
+            users.forEach(user => {
+                const row = document.createElement('tr');
+                
+                const status = user.attempts >= 1 ? 'Finalizado' : 'Não iniciado';
+                const statusClass = user.attempts >= 1 ? 'btn-secondary' : 'btn-info';
+                
+                row.innerHTML = `
+                    <td>${user.name}</td>
+                    <td>${user.company}</td>
+                    <td>${user.department}</td>
+                    <td>${user.phone}</td>
+                    <td>${user.score}</td>
+                    <td><span class="btn ${statusClass}" style="padding: 4px 8px; font-size: 0.8rem;">${status}</span></td>
+                    <td>
+                        <div class="user-actions">
+                            <button class="btn btn-warning btn-sm" onclick="resetUserAttempt('${user.id}')" title="Resetar Tentativa">
+                                🔄
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="removeUser('${user.id}')" title="Remover Usuário">
+                                ❌
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                usersTableBody.appendChild(row);
+            });
+
+            if (users.length === 0) {
+                usersTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 20px;">
+                            Nenhum usuário cadastrado.
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
         function loadAdminRanking() {
             const sortedUsers = [...users].sort((a, b) => b.score - a.score);
             
@@ -1307,18 +1404,12 @@
                     badgeClass = 'bronze';
                 }
                 
-                let status = 'Ativo';
-                let statusClass = 'btn-success';
+                let status = 'Não iniciado';
+                let statusClass = 'btn-info';
                 
-                if (user.attempts >= 3) {
+                if (user.attempts >= 1) {
                     status = 'Finalizado';
                     statusClass = 'btn-secondary';
-                } else if (user.attempts > 0) {
-                    status = 'Em andamento';
-                    statusClass = 'btn-warning';
-                } else {
-                    status = 'Não iniciado';
-                    statusClass = 'btn-info';
                 }
                 
                 row.innerHTML = `
@@ -1329,8 +1420,17 @@
                     <td>${user.company}</td>
                     <td>${user.department}</td>
                     <td><strong>${user.score}</strong></td>
-                    <td>${user.attempts}/3</td>
                     <td><span class="btn ${statusClass}" style="padding: 4px 8px; font-size: 0.8rem;">${status}</span></td>
+                    <td>
+                        <div class="user-actions">
+                            <button class="btn btn-warning btn-sm" onclick="resetUserAttempt('${user.id}')" title="Resetar Tentativa">
+                                🔄
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="removeUser('${user.id}')" title="Remover Usuário">
+                                ❌
+                            </button>
+                        </div>
+                    </td>
                 `;
                 
                 adminRankingBody.appendChild(row);
@@ -1347,23 +1447,102 @@
             }
         }
 
-        function exportRanking() {
 
+        function resetUserAttempt(userId) {
+            const user = users.find(u => u.id === userId);
+            
+            if (!user) {
+                alert('Usuário não encontrado!');
+                return;
+            }
+
+            if (confirm(`Deseja resetar a tentativa de ${user.name}?`)) {
+                user.attempts = 0;
+                user.score = 0;
+                user.currentAttempt = {
+                    score: 0,
+                    answers: [],
+                    currentQuestion: 0,
+                    userQuestions: []
+                };
+
+                database.ref('users/' + userId).update({
+                    attempts: 0,
+                    score: 0,
+                    currentAttempt: {
+                        score: 0,
+                        answers: [],
+                        currentQuestion: 0,
+                        userQuestions: []
+                    }
+                }).then(() => {
+                    alert(`Tentativa de ${user.name} resetada com sucesso!`);
+                    
+                    if (document.getElementById('usersTableBody')) loadUsersTable();
+                    if (document.getElementById('adminRankingBody')) loadAdminRanking();
+                    if (document.getElementById('statsContent')) updateStats();
+                }).catch(error => {
+                    console.error('Erro ao resetar tentativa:', error);
+                    alert('Erro ao resetar tentativa do usuário.');
+                });
+            }
+        }
+
+        function removeUser(userId) {
+            const user = users.find(u => u.id === userId);
+            
+            if (!user) {
+                alert('Usuário não encontrado!');
+                return;
+            }
+
+            if (confirm(`Deseja remover permanentemente o usuário ${user.name}?`)) {
+                database.ref('users/' + userId).remove().then(() => {
+                    alert(`Usuário ${user.name} removido com sucesso!`);
+                    
+                    users = users.filter(u => u.id !== userId);
+                    
+                    if (currentUser && currentUser.id === userId) {
+                        currentUser = null;
+                        animateScreenTransition(quizScreen, loginScreen);
+                    }
+                    
+                    if (document.getElementById('usersTableBody')) loadUsersTable();
+                    if (document.getElementById('adminRankingBody')) loadAdminRanking();
+                    if (document.getElementById('statsContent')) updateStats();
+                }).catch(error => {
+                    console.error('Erro ao remover usuário:', error);
+                    alert('Erro ao remover usuário.');
+                });
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('totalUsers').textContent = users.length;
+            document.getElementById('completedUsers').textContent = users.filter(u => u.attempts >= 1).length;
+            document.getElementById('notStartedUsers').textContent = users.filter(u => u.attempts === 0).length;
+            
+            const scores = users.map(u => u.score).filter(score => score > 0);
+            const average = scores.length > 0 ? 
+                (scores.reduce((sum, score) => sum + score, 0) / scores.length).toFixed(2) : '0';
+            document.getElementById('averageScore').textContent = average;
+            
+            const highestScore = scores.length > 0 ? Math.max(...scores) : 0;
+            document.getElementById('highestScore').textContent = highestScore;
+            
+            const lowestScore = scores.length > 0 ? Math.min(...scores) : 0;
+            document.getElementById('lowestScore').textContent = lowestScore;
+        }
+
+        function exportRanking() {
             const sortedUsers = [...users].sort((a, b) => b.score - a.score);
             
-            let csvContent = "Posição,Nome,Empresa,Setor,Pontuação,Tentativas,Status\n";
+            let csvContent = "Posição,Nome,Empresa,Setor,Pontuação,Status\n";
             
             sortedUsers.forEach((user, index) => {
-                let status = 'Ativo';
-                if (user.attempts >= 3) {
-                    status = 'Finalizado';
-                } else if (user.attempts > 0) {
-                    status = 'Em andamento';
-                } else {
-                    status = 'Não iniciado';
-                }
+                let status = user.attempts >= 1 ? 'Finalizado' : 'Não iniciado';
                 
-                csvContent += `${index + 1},${user.name},${user.company},${user.department},${user.score},${user.attempts}/3,${status}\n`;
+                csvContent += `${index + 1},${user.name},${user.company},${user.department},${user.score},${status}\n`;
             });
             
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -1394,7 +1573,7 @@
         function switchAdminTab(tabName) {
             adminTabs.forEach(t => t.classList.remove('active'));
             document.querySelector(`.admin-tab[data-tab="${tabName}"]`).classList.add('active');
-        
+            
             document.querySelectorAll('.admin-tab-content').forEach(content => {
                 content.classList.add('hidden');
             });
@@ -1435,42 +1614,6 @@
                 
                 questionsList.appendChild(questionItem);
             });
-        }
-
-        function loadUsersTable() {
-            usersTableBody.innerHTML = '';
-            
-            users.forEach(user => {
-                const row = document.createElement('tr');
-                
-                row.innerHTML = `
-                    <td>${user.name}</td>
-                    <td>${user.company}</td>
-                    <td>${user.department}</td>
-                    <td>${user.phone}</td>
-                    <td>${user.score}</td>
-                    <td>${user.attempts}/3</td>
-                `;
-                
-                usersTableBody.appendChild(row);
-            });
-        }
-
-        function updateStats() {
-            document.getElementById('totalUsers').textContent = users.length;
-            document.getElementById('activeUsers').textContent = users.filter(u => u.attempts < 3 && u.attempts > 0).length;
-            document.getElementById('completedUsers').textContent = users.filter(u => u.attempts >= 3).length;
-            
-            const scores = users.map(u => u.score).filter(score => score > 0);
-            const average = scores.length > 0 ? 
-                (scores.reduce((sum, score) => sum + score, 0) / scores.length).toFixed(2) : '0';
-            document.getElementById('averageScore').textContent = average;
-            
-            const highestScore = scores.length > 0 ? Math.max(...scores) : 0;
-            document.getElementById('highestScore').textContent = highestScore;
-            
-            const lowestScore = scores.length > 0 ? Math.min(...scores) : 0;
-            document.getElementById('lowestScore').textContent = lowestScore;
         }
 
         function handleAddQuestion(e) {
@@ -1519,13 +1662,65 @@
             }
         }
 
-        function loadDefaultQuestions() {
+        function clearAllUsers() {
+            if (confirm('Tem certeza que deseja remover TODOS os usuários?')) {
+                database.ref('users').remove().then(() => {
+                    users = [];
+                    currentUser = null;
+                    if (document.getElementById('usersTableBody')) loadUsersTable();
+                    if (document.getElementById('adminRankingBody')) loadAdminRanking();
+                    if (document.getElementById('statsContent')) updateStats();
+                    alert('Todos os usuários foram removidos com sucesso!');
+                });
+            }
+        }
 
+        function resetAllAttempts() {
+            if (confirm('Resetar tentativas de TODOS os usuários?')) {
+                const updates = {};
+                users.forEach(user => {
+                    user.attempts = 0;
+                    user.score = 0;
+                    user.currentAttempt = {
+                        score: 0,
+                        answers: [],
+                        currentQuestion: 0,
+                        userQuestions: []
+                    };
+                    updates['users/' + user.id] = user;
+                });
+                
+                database.ref().update(updates).then(() => {
+                    if (document.getElementById('usersTableBody')) loadUsersTable();
+                    if (document.getElementById('adminRankingBody')) loadAdminRanking();
+                    if (document.getElementById('statsContent')) updateStats();
+                    alert('Tentativas resetadas com sucesso!');
+                });
+            }
+        }
+
+        function clearAllData() {
+            if (confirm('Limpar TODOS os dados (usuários e perguntas)?')) {
+                database.ref().remove().then(() => {
+                    users = [];
+                    questions = [];
+                    currentUser = null;
+                    loadDefaultQuestions();
+                    if (document.getElementById('questionsList')) loadQuestionsList();
+                    if (document.getElementById('usersTableBody')) loadUsersTable();
+                    if (document.getElementById('adminRankingBody')) loadAdminRanking();
+                    if (document.getElementById('statsContent')) updateStats();
+                    alert('Todos os dados foram limpos!');
+                });
+            }
+        }
+
+        function loadDefaultQuestions() {
             database.ref('questions').once('value').then((snapshot) => {
                 if (!snapshot.exists()) {
                     console.log('Carregando 60 perguntas padrão...');
                     questions = [
- {
+                        {
                             id: "1",
                             text: "A SIPAT tem como principal objetivo:",
                             options: ["Aumentar a produtividade", "Realizar confraternizações", "Conscientizar sobre saúde e segurança", "Avaliar desempenho dos funcionários"],
@@ -1791,7 +1986,7 @@
                         },
                         {
                             id: "45",
-                            text: "Sintomas iniciais geralmente são:",
+                            text: "Sintomas iniciais de câncer de próstata geralmente são:",
                             options: ["Ausentes", "Fortes dores", "Febre alta", "Hemorragia"],
                             correct: 0
                         },
@@ -1815,7 +2010,7 @@
                         },
                         {
                             id: "49",
-                            text: "O diagnóstico precoce:",
+                            text: "O diagnóstico precoce de câncer de próstata:",
                             options: ["Não muda nada", "Aumenta as chances de cura", "Adia tratamento", "Impede tratamentos"],
                             correct: 1
                         },
@@ -1845,7 +2040,7 @@
                         },
                         {
                             id: "54",
-                            text: "Sintoma de alerta:",
+                            text: "Sintoma de alerta do câncer de próstata:",
                             options: ["Urinar normalmente", "Dor ao urinar", "Beber água", "Comer legumes"],
                             correct: 1
                         },
@@ -1857,7 +2052,7 @@
                         },
                         {
                             id: "56",
-                            text: "A principal forma de prevenção é:",
+                            text: "A principal forma de prevenção do câncer de próstata é:",
                             options: ["Check-ups regulares", "Evitar médicos", "Trabalhar mais", "Não beber água"],
                             correct: 0
                         },
@@ -1869,7 +2064,7 @@
                         },
                         {
                             id: "58",
-                            text: "A confirmação diagnóstica requer:",
+                            text: "A confirmação diagnóstica do câncer de próstata requer:",
                             options: ["Apenas PSA", "Avaliações complementares", "Somente exame físico", "Exames opcionais"],
                             correct: 1
                         },
@@ -1886,7 +2081,6 @@
                             correct: 3
                         }
                     ];
-
                     
                     saveQuestionsToFirebase().then(() => {
                         console.log('60 perguntas padrão carregadas com sucesso!');
@@ -1897,66 +2091,10 @@
             });
         }
 
-        function clearAllUsers() {
-            if (confirm('Tem certeza que deseja remover TODOS os usuários?')) {
-                database.ref('users').remove().then(() => {
-                    users = [];
-                    currentUser = null;
-                    if (document.getElementById('usersTableBody')) loadUsersTable();
-                    if (document.getElementById('adminRankingBody')) loadAdminRanking();
-                    if (document.getElementById('statsContent')) updateStats();
-                    alert('Todos os usuários foram removidos com sucesso!');
-                });
-            }
-        }
-
-        function resetAllAttempts() {
-            if (confirm('Resetar tentativas de TODOS os usuários?')) {
-                const updates = {};
-                users.forEach(user => {
-                    user.attempts = 0;
-                    user.score = 0;
-                    user.currentAttempt = {
-                        score: 0,
-                        answers: [],
-                        currentQuestion: 0,
-                        userQuestions: []
-                    };
-                    updates['users/' + user.id] = user;
-                });
-                
-                database.ref().update(updates).then(() => {
-                    if (document.getElementById('usersTableBody')) loadUsersTable();
-                    if (document.getElementById('adminRankingBody')) loadAdminRanking();
-                    if (document.getElementById('statsContent')) updateStats();
-                    alert('Tentativas resetadas com sucesso!');
-                });
-            }
-        }
-
-        function clearAllData() {
-            if (confirm('Limpar TODOS os dados (usuários e perguntas)?')) {
-                database.ref().remove().then(() => {
-                    users = [];
-                    questions = [];
-                    currentUser = null;
-                    loadDefaultQuestions();
-                    if (document.getElementById('questionsList')) loadQuestionsList();
-                    if (document.getElementById('usersTableBody')) loadUsersTable();
-                    if (document.getElementById('adminRankingBody')) loadAdminRanking();
-                    if (document.getElementById('statsContent')) updateStats();
-                    alert('Todos os dados foram limpos!');
-                });
-            }
-        }
-
-        // 🔥 OUTRAS FUNÇÕES
-        function showRaffleScreen() {
-            switchAdminTab('raffle');
-        }
-
+        // OUTRAS FUNÇÕES
         function startRaffle() {
-            const eligibleUsers = users.filter(user => user.attempts >= 3);
+            // Filtrar usuários que completaram o quiz
+            const eligibleUsers = users.filter(user => user.attempts >= 1); // MUDANÇA: Agora é >= 1
             
             if (eligibleUsers.length === 0) {
                 raffleDisplay.textContent = "Nenhum participante elegível para o sorteio";
@@ -1975,6 +2113,7 @@
                     clearInterval(interval);
                     raffleDisplay.classList.remove('pulse');
                     
+                    // Resultado final
                     const winnerIndex = Math.floor(Math.random() * eligibleUsers.length);
                     raffleDisplay.textContent = `🎉 ${eligibleUsers[winnerIndex].name} 🎉`;
                     raffleDisplay.style.fontSize = '2.5rem';
@@ -2044,7 +2183,7 @@
             }
         }
 
-
+        // Atualizar ranking em tempo real
         setInterval(() => {
             if (currentUser && !quizScreen.classList.contains('hidden')) {
                 updateRanking();
